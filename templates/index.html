@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FOTA Lab - Certificate Provisioning & ECU Verification</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-shield-alt"></i> FOTA Lab</h1>
+            <p class="subtitle">Certificate Provisioning & ECU Verification System</p>
+        </header>
+
+        <div class="workflow">
+            <!-- Step 1: Root CA Generation -->
+            <div class="step-card" id="step-root">
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <div class="step-title">
+                        <h2>Root CA Certificate</h2>
+                        <p>Generate the Root Certificate Authority</p>
+                    </div>
+                    <div class="step-status" id="root-status">
+                        <i class="fas fa-circle status-pending"></i>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <div class="form-group">
+                        <label for="root-cn">Common Name:</label>
+                        <input type="text" id="root-cn" value="Root CA" placeholder="Root CA">
+                    </div>
+                    <div class="form-group">
+                        <label for="root-validity">Validity (days):</label>
+                        <input type="number" id="root-validity" value="365" min="1">
+                    </div>
+                    <button class="btn btn-primary" onclick="generateRootCA()">
+                        <i class="fas fa-key"></i> Generate Root CA
+                    </button>
+                    <div id="root-result" class="result-box"></div>
+                    <div id="root-cert-info" class="cert-info"></div>
+                </div>
+            </div>
+
+            <!-- Step 2: OEM Certificate Provisioning -->
+            <div class="step-card" id="step-oem">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <div class="step-title">
+                        <h2>OEM Certificate Provisioning</h2>
+                        <p>Generate CSR and sign with Root CA</p>
+                    </div>
+                    <div class="step-status" id="oem-status">
+                        <i class="fas fa-circle status-pending"></i>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <div class="sub-step">
+                        <h3>2.1 Generate CSR</h3>
+                        <div class="form-group">
+                            <label for="oem-cn">Common Name:</label>
+                            <input type="text" id="oem-cn" value="OEM Update Signer" placeholder="OEM Update Signer">
+                        </div>
+                        <button class="btn btn-secondary" onclick="generateOEMCSR()">
+                            <i class="fas fa-file-signature"></i> Generate CSR
+                        </button>
+                        <div id="oem-csr-result" class="result-box"></div>
+                    </div>
+                    
+                    <div class="sub-step">
+                        <h3>2.2 Sign Certificate</h3>
+                        <div class="form-group">
+                            <label for="oem-validity">Validity (days):</label>
+                            <input type="number" id="oem-validity" value="365" min="1">
+                        </div>
+                        <button class="btn btn-primary" onclick="signOEMCert()">
+                            <i class="fas fa-certificate"></i> Sign with Root CA
+                        </button>
+                        <div id="oem-cert-result" class="result-box"></div>
+                        <div id="oem-cert-info" class="cert-info"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Manifest Management -->
+            <div class="step-card" id="step-manifest">
+                <div class="step-header">
+                    <div class="step-number">3</div>
+                    <div class="step-title">
+                        <h2>Manifest Management</h2>
+                        <p>Create and sign update manifest</p>
+                    </div>
+                    <div class="step-status" id="manifest-status">
+                        <i class="fas fa-circle status-pending"></i>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <div class="form-group">
+                        <label for="manifest-version">Version:</label>
+                        <input type="text" id="manifest-version" value="1.0.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="manifest-target">Target ECU:</label>
+                        <input type="text" id="manifest-target" value="ECU_GENERIC">
+                    </div>
+                    <div class="form-group">
+                        <label for="manifest-hash">Hash:</label>
+                        <input type="text" id="manifest-hash" value="abc123fakehash">
+                    </div>
+                    <div class="form-group">
+                        <label for="manifest-size">Size (bytes):</label>
+                        <input type="number" id="manifest-size" value="1048576">
+                    </div>
+                    <button class="btn btn-secondary" onclick="saveManifest()">
+                        <i class="fas fa-save"></i> Save Manifest
+                    </button>
+                    <button class="btn btn-primary" onclick="signManifest()">
+                        <i class="fas fa-signature"></i> Sign Manifest
+                    </button>
+                    <button class="btn btn-info" onclick="viewSignedManifest()">
+                        <i class="fas fa-eye"></i> View Signed Manifest
+                    </button>
+                    <div id="manifest-result" class="result-box"></div>
+                    <div id="manifest-content" class="manifest-box"></div>
+                    
+                    <!-- Signed Manifest Display -->
+                    <div id="signed-manifest-section" style="display: none; margin-top: 20px;">
+                        <h3 style="color: #667eea; margin-bottom: 15px;">
+                            <i class="fas fa-file-signature"></i> Signed Manifest (manifest_signed.json)
+                        </h3>
+                        <div class="form-group">
+                            <label for="signature-field">
+                                <i class="fas fa-key"></i> Signature (Base64):
+                                <small style="color: #666; font-weight: normal;">Edit this to test tampering</small>
+                            </label>
+                            <textarea id="signature-field" rows="4" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 0.9em;"></textarea>
+                            <div id="signature-info" style="margin-top: 5px; font-size: 0.85em; color: #666;"></div>
+                        </div>
+                        <button class="btn btn-warning" onclick="updateSignature()">
+                            <i class="fas fa-edit"></i> Update Signature (Test Tampering)
+                        </button>
+                        <div id="signature-update-result" class="result-box"></div>
+                        <div id="signed-manifest-content" class="manifest-box" style="margin-top: 15px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4: ECU Verification -->
+            <div class="step-card" id="step-ecu">
+                <div class="step-header">
+                    <div class="step-number">4</div>
+                    <div class="step-title">
+                        <h2>ECU Verification</h2>
+                        <p>Verify manifest signature on ECU</p>
+                    </div>
+                    <div class="step-status" id="ecu-status">
+                        <i class="fas fa-circle status-pending"></i>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <p class="info-text">Simulate ECU verification process to verify the signed manifest.</p>
+                    <div style="margin: 8px 0 12px 0; font-size: 0.95em;">
+                        <strong>ECU Current Version:</strong>
+                        <span id="ecu-current-version">unknown</span>
+                        <span id="ecu-updated-at" style="color:#666; font-size:0.85em; margin-left:8px;"></span>
+                    </div>
+                    <button class="btn btn-success" onclick="verifyECU()">
+                        <i class="fas fa-check-circle"></i> Verify on ECU
+                    </button>
+                    <div id="ecu-result" class="result-box"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+            <button class="btn btn-info" onclick="checkStatus()">
+                <i class="fas fa-sync-alt"></i> Refresh Status
+            </button>
+            <button class="btn btn-warning" onclick="viewCertificates()">
+                <i class="fas fa-certificate"></i> View Certificates
+            </button>
+            <button class="btn btn-success" onclick="listAllCertificates()">
+                <i class="fas fa-folder-open"></i> Show All Certificate Files
+            </button>
+        </div>
+    </div>
+
+    <!-- Certificate Modal -->
+    <div id="certModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Certificate Details</h2>
+            <div id="certModalContent"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
+
