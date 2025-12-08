@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,10 +8,11 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
+
 <body>
     <div class="container">
         <header>
-            <h1><i class="fas fa-shield-alt"></i> FOTA Lab</h1>
+            <h1 class="glitch-text" data-text="FOTA Lab"><i class="fas fa-shield-alt"></i> FOTA Lab</h1>
             <p class="subtitle">Certificate Provisioning & ECU Verification System</p>
         </header>
 
@@ -68,7 +70,7 @@
                         </button>
                         <div id="oem-csr-result" class="result-box"></div>
                     </div>
-                    
+
                     <div class="sub-step">
                         <h3>2.2 Sign Certificate</h3>
                         <div class="form-group">
@@ -124,19 +126,20 @@
                     </button>
                     <div id="manifest-result" class="result-box"></div>
                     <div id="manifest-content" class="manifest-box"></div>
-                    
+
                     <!-- Signed Manifest Display -->
                     <div id="signed-manifest-section" style="display: none; margin-top: 20px;">
-                        <h3 style="color: #667eea; margin-bottom: 15px;">
+                        <h3 style="color: #00d4d4; margin-bottom: 15px;">
                             <i class="fas fa-file-signature"></i> Signed Manifest (manifest_signed.json)
                         </h3>
                         <div class="form-group">
                             <label for="signature-field">
                                 <i class="fas fa-key"></i> Signature (Base64):
-                                <small style="color: #666; font-weight: normal;">Edit this to test tampering</small>
+                                <small style="color: #95959e; font-weight: normal;">Edit this to test tampering</small>
                             </label>
-                            <textarea id="signature-field" rows="4" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 0.9em;"></textarea>
-                            <div id="signature-info" style="margin-top: 5px; font-size: 0.85em; color: #666;"></div>
+                            <textarea id="signature-field" rows="4"
+                                style="width: 100%; padding: 12px; border: 2px solid #2a2a32; background: #232328; color: #f5f5f5; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 0.9em;"></textarea>
+                            <div id="signature-info" style="margin-top: 5px; font-size: 0.85em; color: #95959e;"></div>
                         </div>
                         <button class="btn btn-warning" onclick="updateSignature()">
                             <i class="fas fa-edit"></i> Update Signature (Test Tampering)
@@ -164,7 +167,7 @@
                     <div style="margin: 8px 0 12px 0; font-size: 0.95em;">
                         <strong>ECU Current Version:</strong>
                         <span id="ecu-current-version">unknown</span>
-                        <span id="ecu-updated-at" style="color:#666; font-size:0.85em; margin-left:8px;"></span>
+                        <span id="ecu-updated-at" style="color:#95959e; font-size:0.85em; margin-left:8px;"></span>
                     </div>
                     <button class="btn btn-success" onclick="verifyECU()">
                         <i class="fas fa-check-circle"></i> Verify on ECU
@@ -199,5 +202,5 @@
 
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
-</html>
 
+</html>
